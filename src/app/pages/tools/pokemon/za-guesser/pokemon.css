@@ -1,0 +1,172 @@
+.game {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 1.4rem;
+}
+
+h2 {
+  font-size: 1rem;
+}
+
+.modes {
+  display: flex;
+  gap: 0.5rem;
+}
+
+button,
+input {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.6rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.combo {
+  position: relative;
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% - 0.25rem);
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px #000a;
+}
+
+.suggestions[hidden] {
+  display: none;
+}
+
+.suggestions div {
+  padding: 0.6rem;
+  cursor: pointer;
+}
+
+.suggestions div:hover,
+.suggestions .active {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+li strong {
+  text-align: right;
+}
+
+.wheel {
+  position: relative;
+  width: min(260px, 75vw);
+  margin: 0 auto 0.75rem;
+  padding-top: 10px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wheel::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(50% - 11px);
+  border: 11px solid transparent;
+  border-top: 20px solid var(--text);
+  border-bottom: 0;
+}
+
+svg {
+  display: block;
+  width: 100%;
+}
+
+text {
+  text-anchor: end;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+dialog {
+  width: min(360px, 92vw);
+  color: var(--text);
+  background: var(--bg);
+  border: 2px solid var(--accent);
+}
+
+.picture {
+  display: block;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.picture[hidden] {
+  display: none;
+}
+
+dialog::backdrop {
+  background: #000a;
+}
+
+@media (min-width: 720px) {
+  .game {
+    max-width: none;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .wide {
+    width: 640px;
+  }
+
+  .answer {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .answer ul {
+    flex: 1;
+  }
+}
