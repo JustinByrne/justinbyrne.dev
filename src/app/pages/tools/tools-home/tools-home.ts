@@ -22,6 +22,11 @@ export class ToolsHome {
             description: 'Upload a CSV of energy readings and compare tariffs against your actual cost.',
             path: '/tools/energy-cost',
         },
+        {
+            name: 'Lumiose Mystery Pokémon',
+            description: 'Guess the Pokémon from Legends: Z-A, one clue at a time.',
+            path: '/tools/pokemon-za-guesser',
+        },
     ];
 
     constructor(

@@ -1,0 +1,142 @@
+<section class="game">
+    <h1>Lumiose Mystery Pokémon</h1>
+
+    <div class="modes">
+        <button type="button" [class.primary]="!duo()" (click)="newRound(false)">Solo</button>
+        <button type="button" [class.primary]="duo()" (click)="newRound(true)">Two players</button>
+    </div>
+
+    @if (phase() === 'pick') {
+        <p>Player 1, choose a Pokémon. No peeking, player 2!</p>
+    } @else {
+        <p>
+            @if (revealed().length) {
+                Clue {{ revealed().length }} of {{ total }}
+            } @else {
+                Spin the wheel to get your first clue.
+            }
+        </p>
+    }
+
+    <div class="board" [class.split]="phase() !== 'pick'">
+        <div>
+            @if (phase() === 'play' && remaining().length) {
+                <div class="wheel" (click)="spin()">
+                    <svg #wheel viewBox="-100 -100 200 200" aria-hidden="true">
+                        @for (slice of slices(); track slice.label) {
+                            @if (slices().length > 1) {
+                                <path [attr.d]="slice.path" [attr.fill]="slice.fill" />
+                            } @else {
+                                <circle r="98" [attr.fill]="slice.fill" />
+                            }
+                            <text [attr.transform]="slice.rotate" [attr.fill]="slice.text" x="92" y="3">
+                                {{ slice.label }}
+                            </text>
+                        }
+                    </svg>
+                </div>
+                <button type="button" class="primary" [disabled]="spinning()" (click)="spin()">
+                    Spin for a clue
+                </button>
+            }
+
+            <ul>
+                @for (clue of revealed(); track clue.label) {
+                    <li><span>{{ clue.label }}</span><strong>{{ clue.value }}</strong></li>
+                }
+            </ul>
+        </div>
+
+        <div>
+            <p role="status">{{ message() }}</p>
+
+            @if (phase() !== 'done') {
+                <form (submit)="submit($event)">
+                    <div class="combo">
+                        <input
+                            #box
+                            autocomplete="off"
+                            role="combobox"
+                            aria-autocomplete="list"
+                            aria-controls="suggestions"
+                            aria-label="Pokémon name"
+                            placeholder="Type a Pokémon name"
+                            [attr.aria-expanded]="suggestions().length > 0"
+                            [attr.aria-activedescendant]="active() >= 0 ? 'suggestion-' + active() : null"
+                            [value]="query()"
+                            (input)="type(box.value)"
+                            (focus)="type(box.value)"
+                            (blur)="showSuggestions.set(false)"
+                            (keydown)="navigate($event)"
+                        />
+                        <!-- Keep focus in the input so blur doesn't close the list before the click lands -->
+                        <div
+                            id="suggestions"
+                            class="suggestions"
+                            role="listbox"
+                            aria-label="Suggestions"
+                            [hidden]="!suggestions().length"
+                            (mousedown)="$event.preventDefault()"
+                        >
+                            @for (name of suggestions(); track name) {
+                                <div
+                                    role="option"
+                                    [id]="'suggestion-' + $index"
+                                    [class.active]="$index === active()"
+                                    [attr.aria-selected]="$index === active()"
+                                    (click)="choose(name)"
+                                >
+                                    {{ name }}
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    @if (phase() === 'pick') {
+                        <button class="primary">Hide it and pass to player 2</button>
+                    } @else {
+                        <button class="primary" [disabled]="spinning() || !revealed().length">Guess</button>
+                        <button type="button" (click)="giveUp()">I give up</button>
+                    }
+                </form>
+            } @else {
+                <button type="button" class="primary" (click)="newRound()">Play again</button>
+            }
+
+            @if (guesses().length) {
+                <h2>Your guesses</h2>
+                <ul>
+                    @for (guess of guesses(); track $index) {
+                        <li><span>{{ guess.name }}</span><span>{{ guess.correct ? '✓ Correct' : '✗ Wrong' }}</span></li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <dialog #popup [class.wide]="phase() === 'done'">
+        <h2>{{ heading() }}</h2>
+        @if (phase() === 'done') {
+            <div class="answer">
+                <img
+                    #picture
+                    class="picture"
+                    width="160"
+                    height="160"
+                    [src]="image()"
+                    [alt]="secret()[0]"
+                    (error)="picture.hidden = true"
+                />
+                <ul>
+                    @for (detail of details(); track detail.label) {
+                        <li><span>{{ detail.label }}</span><strong>{{ detail.value }}</strong></li>
+                    }
+                </ul>
+            </div>
+            <p><a [href]="link()" target="_blank" rel="noopener">See more on PokémonDB</a></p>
+        } @else {
+            <p>Spin for another clue, or close this to guess again.</p>
+            <button type="button" class="primary" (click)="spinAgain()">Spin again</button>
+        }
+        <form method="dialog"><button [class.primary]="phase() === 'done'">Close</button></form>
+    </dialog>
+</section>
